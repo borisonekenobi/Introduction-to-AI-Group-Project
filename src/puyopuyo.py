@@ -7,6 +7,9 @@ Install:
 Run:
     python puyopuyo.py
 
+Run a local two-player match:
+    python puyopuyo.py --versus
+
 Controls:
     Left/Right : move pair
     Down       : soft drop
@@ -21,12 +24,18 @@ AI interface:
     observation = env.observe()
     reward, done, info = env.step(action)
 
+Versus interface:
+    match = PuyoVersusMatch(seed=123)
+    observation, rewards, done, info = match.step(("drop", "drop"))
+
 Actions: "left", "right", "down", "rotate_cw", "rotate_ccw", "drop", "wait"
 
 The observation contains the board, active pair, and the next two pairs. The
 game logic is independent of pygame, so it can also be used headlessly.
 This is a compact Puyo-style implementation, not a frame-perfect clone:
-garbage puyos, fever mode, and versus rules are intentionally omitted.
+fever mode and frame-perfect versus rules are intentionally omitted.
+Versus matches convert each 70 points scored into one nuisance puyo. Attacks
+cancel before the remaining nuisance puyos are dropped on the opponent.
 """
 from __future__ import annotations
 
@@ -38,6 +47,7 @@ from typing import Optional
 # Board coordinates: x=0..5, y=0..11; y=0 is the top.
 WIDTH, HEIGHT = 6, 12
 COLORS = ("R", "G", "B", "Y")
+GARBAGE = "X"
 EMPTY = None
 
 # Child-puyo offsets relative to the pivot for each orientation.
@@ -185,7 +195,7 @@ class PuyoEnv:
         for y in range(HEIGHT):
             for x in range(WIDTH):
                 color = self.board[y][x]
-                if color is None or (x, y) in seen:
+                if color is None or color == GARBAGE or (x, y) in seen:
                     continue
                 stack = [(x, y)]
                 seen.add((x, y))
@@ -220,11 +230,23 @@ class PuyoEnv:
             chain_count += 1
 
             popped = sum(len(group) for group in groups)
+            popped_cells = {cell for group in groups for cell in group}
 
             # Remove matching groups.
-            for group in groups:
-                for x, y in group:
-                    self.board[y][x] = None
+            for x, y in popped_cells:
+                self.board[y][x] = None
+
+            # Adjacent nuisance puyos disappear with a color clear, but do
+            # not contribute to the clear score or chain size.
+            adjacent_garbage = {
+                (nx, ny)
+                for x, y in popped_cells
+                for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))
+                if 0 <= nx < WIDTH and 0 <= ny < HEIGHT
+                and self.board[ny][nx] == GARBAGE
+            }
+            for x, y in adjacent_garbage:
+                self.board[y][x] = None
 
             # Award points.
             chain_bonus = 2 ** min(chain_count - 1, 8)
@@ -234,6 +256,37 @@ class PuyoEnv:
             self._apply_gravity()
 
         return total_score, chain_count
+
+    def add_garbage(self, count):
+        """Drop up to five rows of garbage across distinct randomly chosen columns."""
+        if count < 0:
+            raise ValueError("Garbage count cannot be negative")
+
+        count = min(count, 5 * WIDTH)
+        while count:
+            row_width = min(count, WIDTH)
+            columns = self.rng.sample(range(WIDTH), row_width)
+            for x in columns:
+                height = sum(
+                    self.board[y][x] is not None for y in range(HEIGHT)
+                )
+                y = HEIGHT - height - 1
+                if y < 0:
+                    self.game_over = True
+                    self.current = None
+                    return True
+                self.board[y][x] = GARBAGE
+
+            count -= row_width
+
+            if self.current and not self._valid(
+                self.current["x"], self.current["y"], self.current["rotation"]
+            ):
+                self.game_over = True
+                self.current = None
+                break
+
+        return self.game_over
 
     def step(self, action):
         """Apply one discrete action; return (reward, done, info)."""
@@ -287,6 +340,7 @@ class PuyoEnv:
             "next": tuple(tuple(pair) for pair in list(self.pair_queue)[:2]),
             "score": self.score,
             "chain": self.chain,
+            "garbage": sum(cell == GARBAGE for row in self.board for cell in row),
             "game_over": self.game_over,
             "width": WIDTH,
             "height": HEIGHT,
@@ -351,16 +405,118 @@ class PuyoEnv:
 
             # Award points.
             popped = len(self.clearing_group)
+            popped_cells = set(self.clearing_group)
             self.chain += 1
 
             chain_bonus = 2 ** min(self.chain - 1, 8)
             self.score += popped * 10 * chain_bonus
+
+            adjacent_garbage = {
+                (nx, ny)
+                for x, y in popped_cells
+                for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))
+                if 0 <= nx < WIDTH and 0 <= ny < HEIGHT
+                and self.board[ny][nx] == GARBAGE
+            }
+            for x, y in popped_cells | adjacent_garbage:
+                self.board[y][x] = None
 
             # Apply gravity independently to every column.
             self._apply_gravity()
 
             # Find the next group, if one exists.
             self._find_next_group()
+
+
+class PuyoVersusMatch:
+    """Two-player placement-based versus match with score-cancelled garbage."""
+
+    SCORE_PER_GARBAGE = 70
+
+    def __init__(self, seed=None, animate=False):
+        rng = random.Random(seed)
+        seeds = [rng.randrange(2**32), rng.randrange(2**32)]
+        self.players = [
+            PuyoEnv(seed=seeds[0], animate=animate),
+            PuyoEnv(seed=seeds[1], animate=animate),
+        ]
+        self.score_remainders = [0, 0]
+        self.turn = 0
+        self.winner = None
+
+    def reset(self, seed=None):
+        rng = random.Random(seed)
+        for player, player_seed in zip(
+            self.players, (rng.randrange(2**32), rng.randrange(2**32))
+        ):
+            player.reset(seed=player_seed)
+        self.score_remainders = [0, 0]
+        self.turn = 0
+        self.winner = None
+        return self.observe()
+
+    def observe(self):
+        return {
+            "players": tuple(player.observe() for player in self.players),
+            "winner": self.winner,
+            "turn": self.turn,
+        }
+
+    def step(self, actions):
+        """Apply one action per player and return (obs, rewards, done, info).
+
+        Every 70 newly scored points sends one garbage puyo. The remaining
+        score (0-69 points) carries over to the player's next clear. Simultaneous
+        attacks cancel each other before any remaining garbage is dropped.
+        """
+        if len(actions) != 2:
+            raise ValueError("actions must contain one action for each player")
+        if self.winner is not None:
+            return self.observe(), (0, 0), True, {"winner": self.winner}
+
+        score_gained = []
+        for player, action in zip(self.players, actions):
+            previous_score = player.score
+            player.step(action)
+            score_gained.append(player.score - previous_score)
+
+        attacks = []
+        for i, gained in enumerate(score_gained):
+            total = self.score_remainders[i] + gained
+            attack, self.score_remainders[i] = divmod(total, self.SCORE_PER_GARBAGE)
+            attacks.append(attack)
+
+        cancelled_count = min(attacks)
+        cancelled = (cancelled_count, cancelled_count)
+        attacks = [attack - cancelled_count for attack in attacks]
+        for target in range(2):
+            incoming = attacks[1 - target]
+            if incoming:
+                self.players[target].add_garbage(incoming)
+
+        self.turn += 1
+        done = any(player.game_over for player in self.players)
+        if done:
+            if self.players[0].game_over and self.players[1].game_over:
+                self.winner = -1
+            else:
+                self.winner = 1 if self.players[0].game_over else 0
+
+        rewards = [score_gained[0] / 10.0, score_gained[1] / 10.0]
+        if done:
+            if self.winner == -1:
+                rewards = [0.0, 0.0]
+            else:
+                rewards[self.winner] += 100.0
+                rewards[1 - self.winner] -= 100.0
+
+        return self.observe(), tuple(rewards), done, {
+            "score_gained": tuple(score_gained),
+            "score_remainders": tuple(self.score_remainders),
+            "garbage_sent": (attacks[0], attacks[1]),
+            "garbage_cancelled": cancelled,
+            "winner": self.winner,
+        }
 
 
 def choose_random_action(env):
@@ -426,6 +582,187 @@ def choose_greedy_drop(env):
     return best_action
 
 
+def run_versus_pygame(two_player=False):
+    try:
+        import pygame
+    except ImportError as exc:
+        raise SystemExit("Install pygame first: pip install pygame") from exc
+
+    pygame.init()
+    pygame.key.set_repeat(180, 90)
+    pygame.display.set_caption("Puyo Puyo - Local Versus")
+
+    cell = 34
+    margin = 20
+    board_width = WIDTH * cell
+    board_height = HEIGHT * cell
+    gap = 70
+    panel_width = 2 * board_width + gap + 2 * margin
+    screen = pygame.display.set_mode(
+        (panel_width, board_height + 200 + 2 * margin)
+    )
+    clock = pygame.time.Clock()
+    title_font = pygame.font.SysFont("consolas", 24, bold=True)
+    font = pygame.font.SysFont("consolas", 18)
+    small = pygame.font.SysFont("consolas", 14)
+    colors = {
+        "R": (230, 75, 75), "G": (70, 190, 100),
+        "B": (75, 130, 235), "Y": (245, 210, 65),
+        GARBAGE: (155, 155, 165),
+    }
+
+    match = PuyoVersusMatch(animate=False)
+    gravity_timer = 0
+    gravity_interval = 500
+    ai_timer = 0
+    ai_interval = 120
+    running = True
+
+    def apply_actions(actions):
+        nonlocal match
+        match.step(actions)
+
+    def draw_player(index):
+        env = match.players[index]
+        left = margin + index * (board_width + gap)
+        top = margin + 75
+        label = f"PLAYER {index + 1}"
+        if index == 1 and not two_player:
+            label += " (CPU)"
+        screen.blit(title_font.render(label, True, (245, 245, 250)), (left, margin))
+        screen.blit(font.render(f"Score: {env.score}", True, (225, 230, 240)),
+                    (left, margin + 36))
+        garbage_count = sum(
+            cell == GARBAGE for row in env.board for cell in row
+        )
+        screen.blit(font.render(f"Trash: {garbage_count}", True, (225, 230, 240)),
+                    (left + 120, margin + 36))
+
+        pygame.draw.rect(screen, (38, 43, 56),
+                         (left, top, board_width, board_height), border_radius=8)
+        for y in range(HEIGHT):
+            for x in range(WIDTH):
+                rect = (
+                    left + x * cell + 1,
+                    top + y * cell + 1,
+                    cell - 2,
+                    cell - 2,
+                )
+                pygame.draw.rect(screen, (48, 54, 68), rect, border_radius=4)
+                color = env.board[y][x]
+                if color:
+                    center = (left + x * cell + cell // 2,
+                              top + y * cell + cell // 2)
+                    pygame.draw.circle(screen, colors[color], center, cell // 2 - 3)
+                    pygame.draw.circle(screen, (255, 255, 255),
+                                       (center[0] - 4, center[1] - 5), 3)
+
+        if env.current and not env.game_over:
+            for (x, y), color in zip(
+                env._cells(
+                    env.current["x"], env.current["y"], env.current["rotation"]
+                ),
+                env.current["colors"],
+            ):
+                center = (left + x * cell + cell // 2,
+                          top + y * cell + cell // 2)
+                pygame.draw.circle(screen, colors[color], center, cell // 2 - 3)
+                pygame.draw.circle(screen, (255, 255, 255),
+                                   (center[0] - 4, center[1] - 5), 3)
+
+        next_text = "Next:"
+        screen.blit(small.render(next_text, True, (190, 200, 215)),
+                    (left, top + board_height + 10))
+        for pair_index, pair in enumerate(list(env.pair_queue)[:2]):
+            pair_x = left + 55 + pair_index * 100
+            for color_index, color in enumerate(pair):
+                center = (pair_x + color_index * 26, top + board_height + 25)
+                pygame.draw.circle(screen, colors[color], center, 11)
+
+    controls = ["P1: A/D move, W soft drop, Q/E rotate, Space hard drop"]
+    if two_player:
+        controls.append(
+            "P2: Left/Right move, Down soft drop, ,/. rotate, Enter hard drop"
+        )
+    else:
+        controls.append("P2: CPU uses a simple greedy placement strategy")
+    controls.append("R: restart    Esc: quit")
+
+    while running:
+        dt = clock.tick(60)
+        gravity_timer += dt
+        ai_timer += dt
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    running = False
+                elif event.key == pygame.K_r:
+                    match.reset()
+                    gravity_timer = 0
+                    ai_timer = 0
+                elif match.winner is None:
+                    player_actions = {
+                        pygame.K_a: (0, "left"),
+                        pygame.K_d: (0, "right"),
+                        pygame.K_w: (0, "down"),
+                        pygame.K_q: (0, "rotate_ccw"),
+                        pygame.K_e: (0, "rotate_cw"),
+                        pygame.K_SPACE: (0, "drop"),
+                    }
+                    if two_player:
+                        player_actions.update({
+                            pygame.K_LEFT: (1, "left"),
+                            pygame.K_RIGHT: (1, "right"),
+                            pygame.K_DOWN: (1, "down"),
+                            pygame.K_COMMA: (1, "rotate_ccw"),
+                            pygame.K_PERIOD: (1, "rotate_cw"),
+                            pygame.K_RETURN: (1, "drop"),
+                        })
+                    mapped = player_actions.get(event.key)
+                    if mapped:
+                        actions = ["wait", "wait"]
+                        actions[mapped[0]] = mapped[1]
+                        apply_actions(actions)
+
+        if (
+            not two_player
+            and match.winner is None
+            and ai_timer >= ai_interval
+            and match.players[1].current is not None
+        ):
+            ai_timer = 0
+            apply_actions(("wait", choose_greedy_drop(match.players[1])))
+
+        if gravity_timer >= gravity_interval and match.winner is None:
+            gravity_timer %= gravity_interval
+            apply_actions(("down", "down"))
+
+        screen.fill((22, 25, 34))
+        draw_player(0)
+        draw_player(1)
+        info_y = margin + 75 + board_height + 55
+        for i, line in enumerate(controls):
+            screen.blit(small.render(line, True, (190, 200, 215)),
+                        (margin, info_y + i * 20))
+
+        if match.winner is not None:
+            if match.winner == -1:
+                message = "DRAW - press R to restart"
+            else:
+                message = f"PLAYER {match.winner + 1} WINS - press R to restart"
+            banner = title_font.render(message, True, (255, 235, 150))
+            screen.blit(
+                banner,
+                (panel_width // 2 - banner.get_width() // 2, info_y + 60),
+            )
+
+        pygame.display.flip()
+
+    pygame.quit()
+
+
 def run_pygame():
     try:
         import pygame
@@ -450,6 +787,7 @@ def run_pygame():
     colors = {
         "R": (230, 75, 75), "G": (70, 190, 100),
         "B": (75, 130, 235), "Y": (245, 210, 65),
+        GARBAGE: (150, 150, 160),
     }
     bg = (22, 25, 34)
     board_bg = (38, 43, 56)
@@ -575,9 +913,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--headless", action="store_true",
                         help="Run a short headless random-agent demo.")
+    parser.add_argument("--versus", action="store_true",
+                        help="Play against the CPU in a versus match.")
+    parser.add_argument("--two-player", action="store_true",
+                        help="Use manual controls for both versus players.")
     parser.add_argument("--seed", type=int, default=None)
     args = parser.parse_args()
-    if args.headless:
+    if args.versus:
+        run_versus_pygame(two_player=args.two_player)
+    elif args.headless:
         env = PuyoEnv(seed=args.seed)
         while not env.game_over:
             env.step(choose_random_action(env))

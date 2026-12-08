@@ -221,5 +221,4 @@ __marimo__/
 
 # Output Files
 src/checkpoints/
-*.pt
 *.zip

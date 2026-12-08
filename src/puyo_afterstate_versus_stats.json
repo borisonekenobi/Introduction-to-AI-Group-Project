@@ -1,0 +1,27 @@
+{
+  "started_at": "2026-12-08T05:35:34.715143+00:00",
+  "finished_at": "2026-12-08T05:46:15.681396+00:00",
+  "configuration": {
+    "input_model": "E:\\dev\\CS3346a-Introduction-to-AI\\Group_Project\\src\\puyo_afterstate_final.pt",
+    "opponent": "self-play",
+    "self_play_interval": 50000,
+    "requested_steps": 500000,
+    "device": "cuda"
+  },
+  "summary": {
+    "timesteps": 19476,
+    "completed_episodes": 589,
+    "wins": 309,
+    "losses": 279,
+    "draws": 1,
+    "win_rate": 0.5246179966044142,
+    "mean_player_score": 390.9507640067912,
+    "mean_opponent_score": 392.7504244482173,
+    "mean_garbage_sent": 4.966044142614601,
+    "mean_garbage_received": 4.983022071307301,
+    "mean_episode_reward": 50.987505578310945,
+    "gradient_updates": 17429,
+    "mean_loss": 6.67061796123514,
+    "last_loss": 5.547237396240234
+  }
+}

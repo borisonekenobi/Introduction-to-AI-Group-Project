@@ -6,7 +6,7 @@ from gymnasium import spaces
 from stable_baselines3 import PPO
 from stable_baselines3.common.torch_layers import BaseFeaturesExtractor
 
-from puyopuyo import HEIGHT, PuyoEnv, WIDTH
+from puyopuyo import GARBAGE, HEIGHT, PuyoEnv, WIDTH
 
 COLOR_MAP = {None: 0, "R": 1, "G": 2, "B": 3, "Y": 4}
 
@@ -36,7 +36,13 @@ class PuyoGymWrapper(gym.Env):
         board = np.zeros((5, HEIGHT, WIDTH), dtype=np.float32)
         for y in range(HEIGHT):
             for x in range(WIDTH):
-                board[COLOR_MAP[obs["board"][y][x]], y, x] = 1.0
+                color = obs["board"][y][x]
+                if color == GARBAGE:
+                    # Mark all color planes so garbage is visible without
+                    # changing the checkpoint's five-channel input shape.
+                    board[1:, y, x] = 1.0
+                    continue
+                board[COLOR_MAP[color], y, x] = 1.0
 
         pieces = np.zeros(24, dtype=np.float32)
         all_pairs = []

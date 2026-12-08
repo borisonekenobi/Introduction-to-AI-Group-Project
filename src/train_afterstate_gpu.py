@@ -6,7 +6,7 @@ import pygame
 import torch as th
 import torch.nn as nn
 import torch.optim as optim
-from puyo_env import PuyoEnv, WIDTH, HEIGHT
+from puyo_env import GARBAGE, PuyoEnv, WIDTH, HEIGHT
 
 COLOR_MAP = {None: 0, "R": 1, "G": 2, "B": 3, "Y": 4}
 
@@ -26,7 +26,10 @@ def encode_afterstate(env_obj):
     for x in range(WIDTH):
         for y in range(HEIGHT):
             cell = env_obj.board[y][x]
-            board[COLOR_MAP[cell], y, x] = 1.0
+            if cell == GARBAGE:
+                board[1:, y, x] = 1.0
+            else:
+                board[COLOR_MAP[cell], y, x] = 1.0
             if cell is not None and heights[x] == 0:
                 heights[x] = (HEIGHT - y) / float(HEIGHT)
 

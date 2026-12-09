@@ -1,23 +1,23 @@
 {
-  "started_at": "2026-12-08T05:12:31.780871+00:00",
-  "updated_at": "2026-12-08T05:16:24.279975+00:00",
+  "started_at": "2026-12-08T04:54:40.250211+00:00",
+  "updated_at": "2026-12-08T04:55:24.665450+00:00",
   "configuration": {
-    "opponent": "self-play",
-    "self_play": true,
-    "self_play_interval": 50000,
+    "opponent": "greedy",
+    "self_play": false,
+    "self_play_interval": null,
     "requested_timesteps": 500000
   },
   "summary": {
-    "timesteps": 2046507,
-    "episodes": 1303,
-    "wins": 618,
-    "losses": 666,
-    "draws": 19,
+    "timesteps": 16576,
+    "episodes": 247,
+    "wins": 14,
+    "losses": 232,
+    "draws": 1,
     "truncated": 0,
-    "win_rate": 0.4742900997697621,
-    "mean_episode_reward": 41.216423637759014,
-    "mean_player_score": 313.7221795855718,
-    "mean_opponent_score": 321.726784343822
+    "win_rate": 0.05668016194331984,
+    "mean_episode_reward": -52.30769230769231,
+    "mean_player_score": 270.2429149797571,
+    "mean_opponent_score": 466.5991902834008
   },
   "latest_training_metrics": {}
 }

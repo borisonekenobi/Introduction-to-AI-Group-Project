@@ -1,0 +1,1339 @@
+{
+  "created_at": "2026-12-09T00:58:04.237567+00:00",
+  "device": "cpu",
+  "games_per_agent": 100,
+  "max_moves": 2000,
+  "seed_generator_seed": null,
+  "seeds": [
+    3638501149,
+    2110242766,
+    487748103,
+    739989914,
+    2508358176,
+    584135221,
+    2175443981,
+    1263619256,
+    481957317,
+    3433480102,
+    2089332250,
+    156379896,
+    641664762,
+    2161826098,
+    2633351456,
+    3272554394,
+    3157107218,
+    4126442848,
+    3629531490,
+    559229201,
+    3612383057,
+    3401885699,
+    678427891,
+    1098377098,
+    58943662,
+    2951443261,
+    2037173432,
+    2231475417,
+    1913703948,
+    453441484,
+    1694333769,
+    2444335172,
+    284568447,
+    1297504936,
+    294514836,
+    516893802,
+    2226358496,
+    1421262834,
+    2244474059,
+    1378295857,
+    1566666394,
+    1490204600,
+    3185669469,
+    4025645487,
+    1847261357,
+    3139763554,
+    1540202191,
+    3448662975,
+    3494698687,
+    322243089,
+    3424300094,
+    69341165,
+    2227288176,
+    341413051,
+    1713702051,
+    3499714077,
+    1115119000,
+    790147915,
+    106364299,
+    4143091748,
+    600083282,
+    1247798522,
+    565574871,
+    3283745280,
+    334176186,
+    2306982989,
+    3461979150,
+    66626932,
+    2182194698,
+    2191470480,
+    2444001705,
+    165253197,
+    254212522,
+    969556706,
+    1559716199,
+    3037047795,
+    2548911337,
+    1649769896,
+    1687429261,
+    4161819229,
+    1725272167,
+    3412121321,
+    2193942774,
+    453306328,
+    4233441558,
+    1481680796,
+    1192178701,
+    657879871,
+    1936808058,
+    3464332898,
+    1946013431,
+    1490010805,
+    2896969115,
+    834700892,
+    2268858967,
+    4216763612,
+    493289547,
+    2075501409,
+    3909476002,
+    1190995406
+  ],
+  "checkpoints": {
+    "ppo": "C:\\Western Work\\2026-2027\\CS 3346A Intro to AI\\Introduction-to-AI-Group-Project\\src\\puyo_ppo_agent.zip",
+    "afterstate": "src\\puyo_afterstate_best.pt"
+  },
+  "results": [
+    {
+      "agent": "PPO",
+      "mean_score": 604.5,
+      "median_score": 440.0,
+      "max_score": 4290,
+      "min_score": 0,
+      "best_chain": 6,
+      "mean_moves": 49.82,
+      "seconds": 4.063875400024699,
+      "games": [
+        {
+          "seed": 3638501149,
+          "score": 1080,
+          "longest_chain": 4,
+          "moves": 52
+        },
+        {
+          "seed": 2110242766,
+          "score": 200,
+          "longest_chain": 1,
+          "moves": 34
+        },
+        {
+          "seed": 487748103,
+          "score": 2500,
+          "longest_chain": 4,
+          "moves": 108
+        },
+        {
+          "seed": 739989914,
+          "score": 440,
+          "longest_chain": 1,
+          "moves": 52
+        },
+        {
+          "seed": 2508358176,
+          "score": 260,
+          "longest_chain": 2,
+          "moves": 46
+        },
+        {
+          "seed": 584135221,
+          "score": 380,
+          "longest_chain": 2,
+          "moves": 48
+        },
+        {
+          "seed": 2175443981,
+          "score": 440,
+          "longest_chain": 2,
+          "moves": 44
+        },
+        {
+          "seed": 1263619256,
+          "score": 220,
+          "longest_chain": 1,
+          "moves": 40
+        },
+        {
+          "seed": 481957317,
+          "score": 810,
+          "longest_chain": 3,
+          "moves": 56
+        },
+        {
+          "seed": 3433480102,
+          "score": 520,
+          "longest_chain": 2,
+          "moves": 48
+        },
+        {
+          "seed": 2089332250,
+          "score": 170,
+          "longest_chain": 1,
+          "moves": 34
+        },
+        {
+          "seed": 156379896,
+          "score": 530,
+          "longest_chain": 2,
+          "moves": 52
+        },
+        {
+          "seed": 641664762,
+          "score": 2160,
+          "longest_chain": 4,
+          "moves": 79
+        },
+        {
+          "seed": 2161826098,
+          "score": 170,
+          "longest_chain": 1,
+          "moves": 33
+        },
+        {
+          "seed": 2633351456,
+          "score": 220,
+          "longest_chain": 2,
+          "moves": 34
+        },
+        {
+          "seed": 3272554394,
+          "score": 710,
+          "longest_chain": 3,
+          "moves": 51
+        },
+        {
+          "seed": 3157107218,
+          "score": 40,
+          "longest_chain": 1,
+          "moves": 34
+        },
+        {
+          "seed": 4126442848,
+          "score": 760,
+          "longest_chain": 3,
+          "moves": 55
+        },
+        {
+          "seed": 3629531490,
+          "score": 840,
+          "longest_chain": 3,
+          "moves": 57
+        },
+        {
+          "seed": 559229201,
+          "score": 640,
+          "longest_chain": 3,
+          "moves": 52
+        },
+        {
+          "seed": 3612383057,
+          "score": 80,
+          "longest_chain": 1,
+          "moves": 36
+        },
+        {
+          "seed": 3401885699,
+          "score": 160,
+          "longest_chain": 1,
+          "moves": 42
+        },
+        {
+          "seed": 678427891,
+          "score": 610,
+          "longest_chain": 2,
+          "moves": 56
+        },
+        {
+          "seed": 1098377098,
+          "score": 1010,
+          "longest_chain": 3,
+          "moves": 66
+        },
+        {
+          "seed": 58943662,
+          "score": 460,
+          "longest_chain": 3,
+          "moves": 45
+        },
+        {
+          "seed": 2951443261,
+          "score": 4290,
+          "longest_chain": 6,
+          "moves": 79
+        },
+        {
+          "seed": 2037173432,
+          "score": 1130,
+          "longest_chain": 3,
+          "moves": 68
+        },
+        {
+          "seed": 2231475417,
+          "score": 880,
+          "longest_chain": 3,
+          "moves": 63
+        },
+        {
+          "seed": 1913703948,
+          "score": 220,
+          "longest_chain": 2,
+          "moves": 42
+        },
+        {
+          "seed": 453441484,
+          "score": 1020,
+          "longest_chain": 2,
+          "moves": 73
+        },
+        {
+          "seed": 1694333769,
+          "score": 1980,
+          "longest_chain": 4,
+          "moves": 97
+        },
+        {
+          "seed": 2444335172,
+          "score": 80,
+          "longest_chain": 1,
+          "moves": 38
+        },
+        {
+          "seed": 284568447,
+          "score": 660,
+          "longest_chain": 2,
+          "moves": 58
+        },
+        {
+          "seed": 1297504936,
+          "score": 200,
+          "longest_chain": 1,
+          "moves": 40
+        },
+        {
+          "seed": 294514836,
+          "score": 140,
+          "longest_chain": 1,
+          "moves": 38
+        },
+        {
+          "seed": 516893802,
+          "score": 170,
+          "longest_chain": 1,
+          "moves": 27
+        },
+        {
+          "seed": 2226358496,
+          "score": 340,
+          "longest_chain": 2,
+          "moves": 46
+        },
+        {
+          "seed": 1421262834,
+          "score": 230,
+          "longest_chain": 2,
+          "moves": 42
+        },
+        {
+          "seed": 2244474059,
+          "score": 90,
+          "longest_chain": 1,
+          "moves": 32
+        },
+        {
+          "seed": 1378295857,
+          "score": 310,
+          "longest_chain": 2,
+          "moves": 42
+        },
+        {
+          "seed": 1566666394,
+          "score": 410,
+          "longest_chain": 2,
+          "moves": 51
+        },
+        {
+          "seed": 1490204600,
+          "score": 620,
+          "longest_chain": 3,
+          "moves": 51
+        },
+        {
+          "seed": 3185669469,
+          "score": 400,
+          "longest_chain": 3,
+          "moves": 34
+        },
+        {
+          "seed": 4025645487,
+          "score": 550,
+          "longest_chain": 3,
+          "moves": 46
+        },
+        {
+          "seed": 1847261357,
+          "score": 660,
+          "longest_chain": 2,
+          "moves": 52
+        },
+        {
+          "seed": 3139763554,
+          "score": 1460,
+          "longest_chain": 4,
+          "moves": 60
+        },
+        {
+          "seed": 1540202191,
+          "score": 510,
+          "longest_chain": 2,
+          "moves": 50
+        },
+        {
+          "seed": 3448662975,
+          "score": 0,
+          "longest_chain": 0,
+          "moves": 30
+        },
+        {
+          "seed": 3494698687,
+          "score": 200,
+          "longest_chain": 2,
+          "moves": 41
+        },
+        {
+          "seed": 322243089,
+          "score": 390,
+          "longest_chain": 1,
+          "moves": 41
+        },
+        {
+          "seed": 3424300094,
+          "score": 370,
+          "longest_chain": 2,
+          "moves": 49
+        },
+        {
+          "seed": 69341165,
+          "score": 390,
+          "longest_chain": 1,
+          "moves": 47
+        },
+        {
+          "seed": 2227288176,
+          "score": 80,
+          "longest_chain": 1,
+          "moves": 30
+        },
+        {
+          "seed": 341413051,
+          "score": 860,
+          "longest_chain": 2,
+          "moves": 59
+        },
+        {
+          "seed": 1713702051,
+          "score": 740,
+          "longest_chain": 3,
+          "moves": 58
+        },
+        {
+          "seed": 3499714077,
+          "score": 440,
+          "longest_chain": 3,
+          "moves": 49
+        },
+        {
+          "seed": 1115119000,
+          "score": 730,
+          "longest_chain": 3,
+          "moves": 57
+        },
+        {
+          "seed": 790147915,
+          "score": 330,
+          "longest_chain": 2,
+          "moves": 47
+        },
+        {
+          "seed": 106364299,
+          "score": 730,
+          "longest_chain": 3,
+          "moves": 59
+        },
+        {
+          "seed": 4143091748,
+          "score": 230,
+          "longest_chain": 2,
+          "moves": 33
+        },
+        {
+          "seed": 600083282,
+          "score": 870,
+          "longest_chain": 4,
+          "moves": 51
+        },
+        {
+          "seed": 1247798522,
+          "score": 350,
+          "longest_chain": 2,
+          "moves": 44
+        },
+        {
+          "seed": 565574871,
+          "score": 130,
+          "longest_chain": 1,
+          "moves": 37
+        },
+        {
+          "seed": 3283745280,
+          "score": 1150,
+          "longest_chain": 3,
+          "moves": 70
+        },
+        {
+          "seed": 334176186,
+          "score": 340,
+          "longest_chain": 1,
+          "moves": 48
+        },
+        {
+          "seed": 2306982989,
+          "score": 880,
+          "longest_chain": 4,
+          "moves": 49
+        },
+        {
+          "seed": 3461979150,
+          "score": 940,
+          "longest_chain": 3,
+          "moves": 55
+        },
+        {
+          "seed": 66626932,
+          "score": 250,
+          "longest_chain": 2,
+          "moves": 34
+        },
+        {
+          "seed": 2182194698,
+          "score": 690,
+          "longest_chain": 3,
+          "moves": 52
+        },
+        {
+          "seed": 2191470480,
+          "score": 2000,
+          "longest_chain": 3,
+          "moves": 95
+        },
+        {
+          "seed": 2444001705,
+          "score": 740,
+          "longest_chain": 2,
+          "moves": 67
+        },
+        {
+          "seed": 165253197,
+          "score": 330,
+          "longest_chain": 2,
+          "moves": 45
+        },
+        {
+          "seed": 254212522,
+          "score": 250,
+          "longest_chain": 2,
+          "moves": 33
+        },
+        {
+          "seed": 969556706,
+          "score": 60,
+          "longest_chain": 1,
+          "moves": 31
+        },
+        {
+          "seed": 1559716199,
+          "score": 1430,
+          "longest_chain": 3,
+          "moves": 79
+        },
+        {
+          "seed": 3037047795,
+          "score": 370,
+          "longest_chain": 3,
+          "moves": 34
+        },
+        {
+          "seed": 2548911337,
+          "score": 150,
+          "longest_chain": 1,
+          "moves": 42
+        },
+        {
+          "seed": 1649769896,
+          "score": 740,
+          "longest_chain": 3,
+          "moves": 39
+        },
+        {
+          "seed": 1687429261,
+          "score": 130,
+          "longest_chain": 1,
+          "moves": 29
+        },
+        {
+          "seed": 4161819229,
+          "score": 230,
+          "longest_chain": 1,
+          "moves": 41
+        },
+        {
+          "seed": 1725272167,
+          "score": 970,
+          "longest_chain": 3,
+          "moves": 70
+        },
+        {
+          "seed": 3412121321,
+          "score": 690,
+          "longest_chain": 4,
+          "moves": 43
+        },
+        {
+          "seed": 2193942774,
+          "score": 1180,
+          "longest_chain": 3,
+          "moves": 72
+        },
+        {
+          "seed": 453306328,
+          "score": 900,
+          "longest_chain": 3,
+          "moves": 67
+        },
+        {
+          "seed": 4233441558,
+          "score": 530,
+          "longest_chain": 2,
+          "moves": 50
+        },
+        {
+          "seed": 1481680796,
+          "score": 130,
+          "longest_chain": 1,
+          "moves": 35
+        },
+        {
+          "seed": 1192178701,
+          "score": 210,
+          "longest_chain": 1,
+          "moves": 44
+        },
+        {
+          "seed": 657879871,
+          "score": 1350,
+          "longest_chain": 4,
+          "moves": 70
+        },
+        {
+          "seed": 1936808058,
+          "score": 170,
+          "longest_chain": 1,
+          "moves": 38
+        },
+        {
+          "seed": 3464332898,
+          "score": 300,
+          "longest_chain": 2,
+          "moves": 40
+        },
+        {
+          "seed": 1946013431,
+          "score": 460,
+          "longest_chain": 2,
+          "moves": 53
+        },
+        {
+          "seed": 1490010805,
+          "score": 500,
+          "longest_chain": 3,
+          "moves": 49
+        },
+        {
+          "seed": 2896969115,
+          "score": 890,
+          "longest_chain": 2,
+          "moves": 67
+        },
+        {
+          "seed": 834700892,
+          "score": 200,
+          "longest_chain": 1,
+          "moves": 43
+        },
+        {
+          "seed": 2268858967,
+          "score": 1210,
+          "longest_chain": 3,
+          "moves": 75
+        },
+        {
+          "seed": 4216763612,
+          "score": 240,
+          "longest_chain": 1,
+          "moves": 32
+        },
+        {
+          "seed": 493289547,
+          "score": 120,
+          "longest_chain": 1,
+          "moves": 35
+        },
+        {
+          "seed": 2075501409,
+          "score": 440,
+          "longest_chain": 2,
+          "moves": 54
+        },
+        {
+          "seed": 3909476002,
+          "score": 270,
+          "longest_chain": 2,
+          "moves": 41
+        },
+        {
+          "seed": 1190995406,
+          "score": 410,
+          "longest_chain": 2,
+          "moves": 46
+        }
+      ]
+    },
+    {
+      "agent": "Afterstate",
+      "mean_score": 2868.5,
+      "median_score": 2025.0,
+      "max_score": 17430,
+      "min_score": 40,
+      "best_chain": 7,
+      "mean_moves": 94.49,
+      "seconds": 97.47908710001502,
+      "games": [
+        {
+          "seed": 3638501149,
+          "score": 1230,
+          "longest_chain": 4,
+          "moves": 61
+        },
+        {
+          "seed": 2110242766,
+          "score": 1150,
+          "longest_chain": 3,
+          "moves": 62
+        },
+        {
+          "seed": 487748103,
+          "score": 4480,
+          "longest_chain": 4,
+          "moves": 143
+        },
+        {
+          "seed": 739989914,
+          "score": 160,
+          "longest_chain": 2,
+          "moves": 33
+        },
+        {
+          "seed": 2508358176,
+          "score": 3100,
+          "longest_chain": 4,
+          "moves": 121
+        },
+        {
+          "seed": 584135221,
+          "score": 12210,
+          "longest_chain": 7,
+          "moves": 226
+        },
+        {
+          "seed": 2175443981,
+          "score": 4760,
+          "longest_chain": 6,
+          "moves": 94
+        },
+        {
+          "seed": 1263619256,
+          "score": 660,
+          "longest_chain": 3,
+          "moves": 59
+        },
+        {
+          "seed": 481957317,
+          "score": 40,
+          "longest_chain": 1,
+          "moves": 32
+        },
+        {
+          "seed": 3433480102,
+          "score": 3910,
+          "longest_chain": 5,
+          "moves": 104
+        },
+        {
+          "seed": 2089332250,
+          "score": 12480,
+          "longest_chain": 6,
+          "moves": 273
+        },
+        {
+          "seed": 156379896,
+          "score": 2300,
+          "longest_chain": 5,
+          "moves": 74
+        },
+        {
+          "seed": 641664762,
+          "score": 2160,
+          "longest_chain": 4,
+          "moves": 94
+        },
+        {
+          "seed": 2161826098,
+          "score": 17430,
+          "longest_chain": 5,
+          "moves": 364
+        },
+        {
+          "seed": 2633351456,
+          "score": 1680,
+          "longest_chain": 4,
+          "moves": 68
+        },
+        {
+          "seed": 3272554394,
+          "score": 3450,
+          "longest_chain": 5,
+          "moves": 117
+        },
+        {
+          "seed": 3157107218,
+          "score": 2530,
+          "longest_chain": 4,
+          "moves": 101
+        },
+        {
+          "seed": 4126442848,
+          "score": 740,
+          "longest_chain": 3,
+          "moves": 56
+        },
+        {
+          "seed": 3629531490,
+          "score": 2450,
+          "longest_chain": 4,
+          "moves": 86
+        },
+        {
+          "seed": 559229201,
+          "score": 3440,
+          "longest_chain": 4,
+          "moves": 131
+        },
+        {
+          "seed": 3612383057,
+          "score": 80,
+          "longest_chain": 1,
+          "moves": 37
+        },
+        {
+          "seed": 3401885699,
+          "score": 1400,
+          "longest_chain": 3,
+          "moves": 85
+        },
+        {
+          "seed": 678427891,
+          "score": 2080,
+          "longest_chain": 4,
+          "moves": 89
+        },
+        {
+          "seed": 1098377098,
+          "score": 360,
+          "longest_chain": 2,
+          "moves": 46
+        },
+        {
+          "seed": 58943662,
+          "score": 4670,
+          "longest_chain": 5,
+          "moves": 121
+        },
+        {
+          "seed": 2951443261,
+          "score": 5240,
+          "longest_chain": 5,
+          "moves": 147
+        },
+        {
+          "seed": 2037173432,
+          "score": 2410,
+          "longest_chain": 5,
+          "moves": 74
+        },
+        {
+          "seed": 2231475417,
+          "score": 420,
+          "longest_chain": 2,
+          "moves": 44
+        },
+        {
+          "seed": 1913703948,
+          "score": 6550,
+          "longest_chain": 4,
+          "moves": 182
+        },
+        {
+          "seed": 453441484,
+          "score": 2480,
+          "longest_chain": 4,
+          "moves": 77
+        },
+        {
+          "seed": 1694333769,
+          "score": 730,
+          "longest_chain": 3,
+          "moves": 54
+        },
+        {
+          "seed": 2444335172,
+          "score": 40,
+          "longest_chain": 1,
+          "moves": 32
+        },
+        {
+          "seed": 284568447,
+          "score": 8850,
+          "longest_chain": 5,
+          "moves": 214
+        },
+        {
+          "seed": 1297504936,
+          "score": 2650,
+          "longest_chain": 5,
+          "moves": 94
+        },
+        {
+          "seed": 294514836,
+          "score": 2900,
+          "longest_chain": 4,
+          "moves": 113
+        },
+        {
+          "seed": 516893802,
+          "score": 11520,
+          "longest_chain": 5,
+          "moves": 248
+        },
+        {
+          "seed": 2226358496,
+          "score": 2380,
+          "longest_chain": 4,
+          "moves": 95
+        },
+        {
+          "seed": 1421262834,
+          "score": 880,
+          "longest_chain": 3,
+          "moves": 61
+        },
+        {
+          "seed": 2244474059,
+          "score": 3580,
+          "longest_chain": 4,
+          "moves": 133
+        },
+        {
+          "seed": 1378295857,
+          "score": 4090,
+          "longest_chain": 5,
+          "moves": 109
+        },
+        {
+          "seed": 1566666394,
+          "score": 1230,
+          "longest_chain": 3,
+          "moves": 67
+        },
+        {
+          "seed": 1490204600,
+          "score": 1870,
+          "longest_chain": 3,
+          "moves": 87
+        },
+        {
+          "seed": 3185669469,
+          "score": 2580,
+          "longest_chain": 5,
+          "moves": 84
+        },
+        {
+          "seed": 4025645487,
+          "score": 120,
+          "longest_chain": 1,
+          "moves": 36
+        },
+        {
+          "seed": 1847261357,
+          "score": 1340,
+          "longest_chain": 4,
+          "moves": 66
+        },
+        {
+          "seed": 3139763554,
+          "score": 7970,
+          "longest_chain": 5,
+          "moves": 165
+        },
+        {
+          "seed": 1540202191,
+          "score": 6680,
+          "longest_chain": 4,
+          "moves": 188
+        },
+        {
+          "seed": 3448662975,
+          "score": 940,
+          "longest_chain": 3,
+          "moves": 67
+        },
+        {
+          "seed": 3494698687,
+          "score": 8320,
+          "longest_chain": 6,
+          "moves": 148
+        },
+        {
+          "seed": 322243089,
+          "score": 970,
+          "longest_chain": 4,
+          "moves": 55
+        },
+        {
+          "seed": 3424300094,
+          "score": 910,
+          "longest_chain": 3,
+          "moves": 56
+        },
+        {
+          "seed": 69341165,
+          "score": 6490,
+          "longest_chain": 5,
+          "moves": 158
+        },
+        {
+          "seed": 2227288176,
+          "score": 630,
+          "longest_chain": 2,
+          "moves": 57
+        },
+        {
+          "seed": 341413051,
+          "score": 2450,
+          "longest_chain": 5,
+          "moves": 76
+        },
+        {
+          "seed": 1713702051,
+          "score": 300,
+          "longest_chain": 2,
+          "moves": 48
+        },
+        {
+          "seed": 3499714077,
+          "score": 370,
+          "longest_chain": 2,
+          "moves": 49
+        },
+        {
+          "seed": 1115119000,
+          "score": 2530,
+          "longest_chain": 4,
+          "moves": 98
+        },
+        {
+          "seed": 790147915,
+          "score": 340,
+          "longest_chain": 2,
+          "moves": 49
+        },
+        {
+          "seed": 106364299,
+          "score": 500,
+          "longest_chain": 2,
+          "moves": 57
+        },
+        {
+          "seed": 4143091748,
+          "score": 2380,
+          "longest_chain": 4,
+          "moves": 95
+        },
+        {
+          "seed": 600083282,
+          "score": 4720,
+          "longest_chain": 6,
+          "moves": 90
+        },
+        {
+          "seed": 1247798522,
+          "score": 1600,
+          "longest_chain": 4,
+          "moves": 51
+        },
+        {
+          "seed": 565574871,
+          "score": 1760,
+          "longest_chain": 5,
+          "moves": 51
+        },
+        {
+          "seed": 3283745280,
+          "score": 4460,
+          "longest_chain": 4,
+          "moves": 122
+        },
+        {
+          "seed": 334176186,
+          "score": 6520,
+          "longest_chain": 5,
+          "moves": 179
+        },
+        {
+          "seed": 2306982989,
+          "score": 5970,
+          "longest_chain": 5,
+          "moves": 169
+        },
+        {
+          "seed": 3461979150,
+          "score": 7650,
+          "longest_chain": 5,
+          "moves": 182
+        },
+        {
+          "seed": 66626932,
+          "score": 980,
+          "longest_chain": 2,
+          "moves": 75
+        },
+        {
+          "seed": 2182194698,
+          "score": 3630,
+          "longest_chain": 4,
+          "moves": 111
+        },
+        {
+          "seed": 2191470480,
+          "score": 1410,
+          "longest_chain": 3,
+          "moves": 78
+        },
+        {
+          "seed": 2444001705,
+          "score": 420,
+          "longest_chain": 2,
+          "moves": 44
+        },
+        {
+          "seed": 165253197,
+          "score": 1240,
+          "longest_chain": 4,
+          "moves": 54
+        },
+        {
+          "seed": 254212522,
+          "score": 910,
+          "longest_chain": 3,
+          "moves": 63
+        },
+        {
+          "seed": 969556706,
+          "score": 1190,
+          "longest_chain": 3,
+          "moves": 69
+        },
+        {
+          "seed": 1559716199,
+          "score": 5550,
+          "longest_chain": 4,
+          "moves": 159
+        },
+        {
+          "seed": 3037047795,
+          "score": 160,
+          "longest_chain": 2,
+          "moves": 32
+        },
+        {
+          "seed": 2548911337,
+          "score": 2840,
+          "longest_chain": 5,
+          "moves": 83
+        },
+        {
+          "seed": 1649769896,
+          "score": 40,
+          "longest_chain": 1,
+          "moves": 37
+        },
+        {
+          "seed": 1687429261,
+          "score": 80,
+          "longest_chain": 1,
+          "moves": 39
+        },
+        {
+          "seed": 4161819229,
+          "score": 4580,
+          "longest_chain": 4,
+          "moves": 133
+        },
+        {
+          "seed": 1725272167,
+          "score": 2670,
+          "longest_chain": 4,
+          "moves": 100
+        },
+        {
+          "seed": 3412121321,
+          "score": 3450,
+          "longest_chain": 5,
+          "moves": 121
+        },
+        {
+          "seed": 2193942774,
+          "score": 630,
+          "longest_chain": 3,
+          "moves": 53
+        },
+        {
+          "seed": 453306328,
+          "score": 2040,
+          "longest_chain": 4,
+          "moves": 77
+        },
+        {
+          "seed": 4233441558,
+          "score": 1810,
+          "longest_chain": 3,
+          "moves": 84
+        },
+        {
+          "seed": 1481680796,
+          "score": 370,
+          "longest_chain": 3,
+          "moves": 42
+        },
+        {
+          "seed": 1192178701,
+          "score": 1550,
+          "longest_chain": 3,
+          "moves": 69
+        },
+        {
+          "seed": 657879871,
+          "score": 1960,
+          "longest_chain": 5,
+          "moves": 70
+        },
+        {
+          "seed": 1936808058,
+          "score": 2730,
+          "longest_chain": 4,
+          "moves": 94
+        },
+        {
+          "seed": 3464332898,
+          "score": 9180,
+          "longest_chain": 5,
+          "moves": 232
+        },
+        {
+          "seed": 1946013431,
+          "score": 2450,
+          "longest_chain": 4,
+          "moves": 90
+        },
+        {
+          "seed": 1490010805,
+          "score": 1250,
+          "longest_chain": 3,
+          "moves": 76
+        },
+        {
+          "seed": 2896969115,
+          "score": 1160,
+          "longest_chain": 4,
+          "moves": 62
+        },
+        {
+          "seed": 834700892,
+          "score": 2290,
+          "longest_chain": 4,
+          "moves": 95
+        },
+        {
+          "seed": 2268858967,
+          "score": 820,
+          "longest_chain": 4,
+          "moves": 44
+        },
+        {
+          "seed": 4216763612,
+          "score": 380,
+          "longest_chain": 2,
+          "moves": 46
+        },
+        {
+          "seed": 493289547,
+          "score": 40,
+          "longest_chain": 1,
+          "moves": 26
+        },
+        {
+          "seed": 2075501409,
+          "score": 2010,
+          "longest_chain": 4,
+          "moves": 72
+        },
+        {
+          "seed": 3909476002,
+          "score": 1000,
+          "longest_chain": 4,
+          "moves": 53
+        },
+        {
+          "seed": 1190995406,
+          "score": 760,
+          "longest_chain": 3,
+          "moves": 62
+        }
+      ]
+    }
+  ]
+}

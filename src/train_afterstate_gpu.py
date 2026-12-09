@@ -93,6 +93,87 @@ def get_valid_afterstates(base_env):
     return candidates
 
 
+def choose_afterstate_move(net, env, device, gamma=0.985, beam_width=4):
+    """Choose a move with the same three-ply beam search used by the visualizer."""
+    def score_candidates(candidates):
+        boards = th.as_tensor(
+            np.stack([candidate[6] for candidate in candidates]),
+            dtype=th.float32,
+            device=device,
+        )
+        metas = th.as_tensor(
+            np.stack([candidate[7] for candidate in candidates]),
+            dtype=th.float32,
+            device=device,
+        )
+        rewards = np.asarray([candidate[2] for candidate in candidates])
+        dones = np.asarray([candidate[3] for candidate in candidates])
+        penalties = []
+
+        for candidate in candidates:
+            sim_env = candidate[1]
+            penalty = 0.0
+            for column, weight in ((1, 0.4), (2, 1.2), (3, 0.4)):
+                column_height = 0
+                for y in range(HEIGHT):
+                    if sim_env.board[y][column] is not None:
+                        column_height = HEIGHT - y
+                        break
+                if column_height >= 7:
+                    penalty += weight * ((column_height - 6) ** 1.8)
+            penalties.append(penalty)
+
+        with th.no_grad():
+            values = net(boards, metas).cpu().numpy()
+
+        return rewards + (1.0 - dones) * gamma * values - np.asarray(
+            penalties
+        )
+
+    ply1_candidates = get_valid_afterstates(env)
+    ply1_q = score_candidates(ply1_candidates)
+    ranked1 = sorted(
+        zip(ply1_q, range(len(ply1_candidates)), ply1_candidates),
+        key=lambda item: item[0],
+        reverse=True,
+    )
+
+    best_total_q = -1e9
+    _, best_idx, best_candidate = ranked1[0]
+
+    for _, idx1, candidate1 in ranked1[:beam_width]:
+        _, sim1, reward1, done1, _, _, _, _ = candidate1
+        if done1:
+            continue
+
+        ply2_candidates = get_valid_afterstates(sim1)
+        ranked2 = sorted(
+            zip(score_candidates(ply2_candidates), ply2_candidates),
+            key=lambda item: item[0],
+            reverse=True,
+        )
+
+        best_ply2_value = -1e9
+        for _, candidate2 in ranked2[:beam_width]:
+            _, sim2, reward2, done2, _, _, _, _ = candidate2
+            if done2:
+                continue
+
+            ply3_candidates = get_valid_afterstates(sim2)
+            best_ply3_q = float(np.max(score_candidates(ply3_candidates)))
+            value2 = reward2 + gamma * best_ply3_q
+            if value2 > best_ply2_value:
+                best_ply2_value = value2
+
+        total_q = reward1 + gamma * best_ply2_value
+        if total_q > best_total_q:
+            best_total_q = total_q
+            best_idx = idx1
+            best_candidate = candidate1
+
+    return best_candidate, ply1_candidates, ply1_q, best_idx
+
+
 class AfterstateValueNet(nn.Module):
     """ResNet-inspired CNN + MLP Value Network V(s') for GPU batch evaluation."""
 

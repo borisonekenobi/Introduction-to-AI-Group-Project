@@ -12,7 +12,7 @@ import torch as th
 from stable_baselines3 import PPO
 
 from puyopuyo import PuyoEnv
-from train_afterstate_gpu import AfterstateValueNet, get_valid_afterstates
+from train_afterstate_gpu import AfterstateValueNet, choose_afterstate_move
 from train_with_viz import PuyoGymWrapper
 
 GAMMA = 0.985
@@ -25,23 +25,10 @@ def load_afterstate_policy(weights_path, device):
     network.eval()
 
     def choose(env):
-        candidates = get_valid_afterstates(env)
-        boards = th.as_tensor(
-            np.stack([candidate[6] for candidate in candidates]),
-            dtype=th.float32,
-            device=device,
+        candidate, _, _, _ = choose_afterstate_move(
+            network, env, device, gamma=GAMMA
         )
-        metas = th.as_tensor(
-            np.stack([candidate[7] for candidate in candidates]),
-            dtype=th.float32,
-            device=device,
-        )
-        rewards = np.asarray([candidate[2] for candidate in candidates])
-        dones = np.asarray([candidate[3] for candidate in candidates])
-        with th.no_grad():
-            values = network(boards, metas).cpu().numpy()
-        q_values = rewards + (1.0 - dones) * GAMMA * values
-        return candidates[int(np.argmax(q_values))]
+        return candidate
 
     return choose
 

@@ -1,11 +1,13 @@
-import operator
-
 import numpy as np
 import pygame
 import torch as th
 
 from puyo_env import HEIGHT, PuyoEnv, WIDTH
-from train_afterstate_gpu import AfterstateValueNet, get_valid_afterstates, PLACEMENTS
+from train_afterstate_gpu import (
+    AfterstateValueNet,
+    PLACEMENTS,
+    choose_afterstate_move,
+)
 
 
 class AfterstatePlayerVisualizer:
@@ -36,98 +38,15 @@ class AfterstatePlayerVisualizer:
         self.last_q_values = []
         self.last_chosen_idx = 0
 
-    def _score_candidates_gpu(self, candidates):
-        """Batch-evaluate candidate afterstates on GPU + spawn-chute survival guard."""
-        boards_list = []
-        metas_list = []
-        rewards_list = []
-        dones_list = []
-        danger_penalties = []
-
-        for action_idx, sim_env, step_reward, done, score, chain, b_arr, m_arr in candidates:
-            boards_list.append(b_arr)
-            metas_list.append(m_arr)
-            rewards_list.append(step_reward)
-            dones_list.append(1.0 if done else 0.0)
-
-            # Check heights of critical centre columns (x = 1, 2, 3)
-            penalty = 0.0
-            for cx, weight in ((1, 0.4), (2, 1.2), (3, 0.4)):
-                col_h = 0
-                for y in range(HEIGHT):
-                    if sim_env.board[y][cx] is not None:
-                        col_h = HEIGHT - y
-                        break
-                if col_h >= 7:
-                    penalty += weight * ((col_h - 6) ** 1.8)
-            danger_penalties.append(penalty)
-
-        boards = th.as_tensor(np.stack(boards_list), device=self.device)
-        metas = th.as_tensor(np.stack(metas_list), device=self.device)
-        rewards = np.array(rewards_list, dtype=np.float32)
-        dones = np.array(dones_list, dtype=np.float32)
-        penalties = np.array(danger_penalties, dtype=np.float32)
-
-        with th.no_grad():
-            future_vals = self.net(boards, metas).cpu().numpy()
-
-        return rewards + (1.0 - dones) * self.gamma * future_vals - penalties
-
     def _choose_best_move(self, beam_width=4):
-        """3-ply GPU beam search using all 3 visible pairs (CURRENT + NEXT 1 + NEXT 2)."""
-        ply1_candidates = get_valid_afterstates(self.env)
-        ply1_q = self._score_candidates_gpu(ply1_candidates)
-
+        """3-ply GPU beam search using all 3 visible pairs."""
+        best_candidate, ply1_candidates, ply1_q, best_idx = choose_afterstate_move(
+            self.net, self.env, self.device, gamma=self.gamma, beam_width=beam_width
+        )
         self.last_candidates = ply1_candidates
         self.last_q_values = ply1_q
-
-        ranked1 = sorted(
-            zip(ply1_q, range(len(ply1_candidates)), ply1_candidates),
-            key=operator.itemgetter(0),
-            reverse=True,
-        )
-
-        best_total_q = -1e9
-        _, best_idx, best_cand = next(iter(ranked1))
-        best_sim_env = best_cand[1]
-
-        for q1, idx1, cand1 in ranked1[:beam_width]:
-            _, sim1, r1, d1, _, _, _, _ = cand1
-            if d1:
-                continue
-
-            # Ply 2: NEXT pair 1
-            ply2_candidates = get_valid_afterstates(sim1)
-            ply2_q = self._score_candidates_gpu(ply2_candidates)
-            ranked2 = sorted(
-                zip(ply2_q, ply2_candidates),
-                key=operator.itemgetter(0),
-                reverse=True,
-            )
-
-            best_ply2_val = -1e9
-            for q2, cand2 in ranked2[:beam_width]:
-                _, sim2, r2, d2, _, _, _, _ = cand2
-                if d2:
-                    continue
-
-                # Ply 3: NEXT pair 2
-                ply3_candidates = get_valid_afterstates(sim2)
-                ply3_q = self._score_candidates_gpu(ply3_candidates)
-                best_q3 = float(np.max(ply3_q))
-
-                val2 = r2 + self.gamma * best_q3
-                if val2 > best_ply2_val:
-                    best_ply2_val = val2
-
-            total_q = r1 + self.gamma * best_ply2_val
-            if total_q > best_total_q:
-                best_total_q = total_q
-                best_idx = idx1
-                best_sim_env = sim1
-
         self.last_chosen_idx = best_idx
-        return best_sim_env
+        return best_candidate[1]
 
 
 

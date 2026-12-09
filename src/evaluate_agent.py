@@ -2,7 +2,8 @@
 Headless benchmark for Puyo Puyo agents.
 
 Compares a random-placement baseline against the trained afterstate value
-network on identical seeds, and reports score and chain statistics.
+network using one-ply and three-ply search on identical seeds, and reports
+score and chain statistics.
 
 Usage:
     python evaluate_agent.py
@@ -20,23 +21,32 @@ import numpy as np
 import torch as th
 
 from puyo_env import PuyoEnv
-from train_afterstate_gpu import AfterstateValueNet, get_valid_afterstates
+from train_afterstate_gpu import (
+    AfterstateValueNet,
+    choose_afterstate_move,
+    get_valid_afterstates,
+)
 
 GAMMA = 0.985
 
 
-def random_policy(candidates, rng):
+def random_policy(candidates, rng, env):
     """Pick any valid placement uniformly at random."""
     return rng.choice(candidates)
 
 
-def make_afterstate_policy(weights_path, device):
-    """Greedy 1-ply policy: argmax of r + gamma * V(s')."""
+def load_afterstate_network(weights_path, device):
     net = AfterstateValueNet().to(device)
-    net.load_state_dict(th.load(weights_path, map_location=device))
+    net.load_state_dict(
+        th.load(weights_path, map_location=device, weights_only=True)
+    )
     net.eval()
+    return net
 
-    def policy(candidates, rng):
+
+def make_afterstate_policy(net, device):
+    """Greedy 1-ply policy: argmax of r + gamma * V(s')."""
+    def policy(candidates, rng, env):
         boards = th.as_tensor(np.stack([c[6] for c in candidates]), device=device)
         metas = th.as_tensor(np.stack([c[7] for c in candidates]), device=device)
         rewards = np.array([c[2] for c in candidates], dtype=np.float32)
@@ -45,6 +55,22 @@ def make_afterstate_policy(weights_path, device):
             values = net(boards, metas).cpu().numpy()
         q = rewards + (1.0 - dones) * GAMMA * values
         return candidates[int(np.argmax(q))]
+
+    return policy
+
+
+def make_afterstate_3ply_policy(net, device, beam_width=4):
+    """Use the shared three-ply beam search to select a placement."""
+    def policy(candidates, rng, env):
+        candidate, _, _, _ = choose_afterstate_move(
+            net,
+            env,
+            device,
+            gamma=GAMMA,
+            beam_width=beam_width,
+            initial_candidates=candidates,
+        )
+        return candidate
 
     return policy
 
@@ -59,7 +85,7 @@ def play_game(policy, seed, max_moves):
     while not env.game_over and moves < max_moves:
         candidates = get_valid_afterstates(env)
         # candidate = (action_idx, sim_env, reward, done, score, chain, board, meta)
-        _, env, _, _, _, chain, _, _ = policy(candidates, rng)
+        _, env, _, _, _, chain, _, _ = policy(candidates, rng, env)
         longest_chain = max(longest_chain, chain)
         moves += 1
 
@@ -102,10 +128,18 @@ def main():
     parser = argparse.ArgumentParser(description="Benchmark Puyo Puyo agents headlessly.")
     parser.add_argument("--games", type=int, default=20)
     parser.add_argument("--seed", type=int, default=0, help="Base seed; game i uses seed+i.")
-    parser.add_argument("--max-moves", type=int, default=2000,
+    parser.add_argument("--max-moves", type=int, default=500,
                         help="Cap per game so strong agents can't run forever.")
     parser.add_argument("--weights", default="puyo_afterstate_best.pt")
+    parser.add_argument(
+        "--beam-width",
+        type=int,
+        default=4,
+        help="Branch width for the 3-ply afterstate search.",
+    )
     args = parser.parse_args()
+    if args.games <= 0 or args.max_moves <= 0 or args.beam_width <= 0:
+        parser.error("--games, --max-moves, and --beam-width must be positive")
 
     device = th.device("cuda" if th.cuda.is_available() else "cpu")
     print(f"Device: {device}")
@@ -113,8 +147,19 @@ def main():
     results = [evaluate("Random placement", random_policy, args.games, args.seed, args.max_moves)]
 
     if os.path.exists(args.weights):
-        policy = make_afterstate_policy(args.weights, device)
-        results.append(evaluate("Afterstate (1-ply)", policy, args.games, args.seed, args.max_moves))
+        net = load_afterstate_network(args.weights, device)
+        one_ply_policy = make_afterstate_policy(net, device)
+        three_ply_policy = make_afterstate_3ply_policy(
+            net, device, beam_width=args.beam_width
+        )
+        results.append(evaluate(
+            "Afterstate (1-ply)", one_ply_policy,
+            args.games, args.seed, args.max_moves
+        ))
+        results.append(evaluate(
+            f"Afterstate (3-ply, beam {args.beam_width})", three_ply_policy,
+            args.games, args.seed, args.max_moves
+        ))
     else:
         print(f"Weights '{args.weights}' not found; skipping trained agent.")
 

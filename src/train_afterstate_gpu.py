@@ -93,7 +93,9 @@ def get_valid_afterstates(base_env):
     return candidates
 
 
-def choose_afterstate_move(net, env, device, gamma=0.985, beam_width=4):
+def choose_afterstate_move(
+    net, env, device, gamma=0.985, beam_width=4, initial_candidates=None
+):
     """Choose a move with the same three-ply beam search used by the visualizer."""
     def score_candidates(candidates):
         boards = th.as_tensor(
@@ -130,7 +132,11 @@ def choose_afterstate_move(net, env, device, gamma=0.985, beam_width=4):
             penalties
         )
 
-    ply1_candidates = get_valid_afterstates(env)
+    ply1_candidates = (
+        get_valid_afterstates(env)
+        if initial_candidates is None
+        else initial_candidates
+    )
     ply1_q = score_candidates(ply1_candidates)
     ranked1 = sorted(
         zip(ply1_q, range(len(ply1_candidates)), ply1_candidates),

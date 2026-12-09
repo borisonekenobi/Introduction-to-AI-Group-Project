@@ -8,7 +8,7 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import BaseCallback, CallbackList, CheckpointCallback
 from stable_baselines3.common.torch_layers import BaseFeaturesExtractor
 
-from puyo_env import HEIGHT, PuyoEnv, WIDTH
+from environments.puyo_env import HEIGHT, PuyoEnv, WIDTH
 
 COLOR_MAP = {None: 0, "R": 1, "G": 2, "B": 3, "Y": 4}
 
@@ -295,6 +295,6 @@ if __name__ == "__main__":
     callbacks = CallbackList([viz_callback, checkpoint_callback])
 
     model.learn(total_timesteps=2_000_000, callback=callbacks)
-    model.save("puyo_ppo_agent")
+    model.save("../../models/puyo_ppo_agent")
 
     viz_callback.keep_open_until_closed()

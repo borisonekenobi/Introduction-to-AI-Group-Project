@@ -6,7 +6,7 @@ from gymnasium import spaces
 from stable_baselines3 import PPO
 from stable_baselines3.common.torch_layers import BaseFeaturesExtractor
 
-from puyopuyo import HEIGHT, PuyoEnv, WIDTH
+from game.puyopuyo import HEIGHT, PuyoEnv, WIDTH
 
 COLOR_MAP = {None: 0, "R": 1, "G": 2, "B": 3, "Y": 4}
 

@@ -6,7 +6,7 @@ import pygame
 import torch as th
 import torch.nn as nn
 import torch.optim as optim
-from puyo_env import PuyoEnv, WIDTH, HEIGHT
+from environments.puyo_env import PuyoEnv, WIDTH, HEIGHT
 
 COLOR_MAP = {None: 0, "R": 1, "G": 2, "B": 3, "Y": 4}
 
@@ -377,7 +377,7 @@ class GPUAfterstateTrainer:
             # Save best model automatically when 100-game rolling average improves
             if len(self.scores_history) >= 50 and avg_100 > self.best_avg:
                 self.best_avg = avg_100
-                th.save(self.online_net.state_dict(), "puyo_afterstate_best.pt")
+                th.save(self.online_net.state_dict(), "../../models/puyo_afterstate_best.pt")
 
             if ep % 15 == 0:
                 self.target_net.load_state_dict(self.online_net.state_dict())
@@ -390,7 +390,7 @@ class GPUAfterstateTrainer:
                     f"Ep {ep:5d} | 100-Avg: {avg_100:7.1f} | Best Avg: {self.best_avg:7.1f} | High: {self.high_score} | Eps: {epsilon:.3f}"
                 )
 
-        th.save(self.online_net.state_dict(), "puyo_afterstate_final.pt")
+        th.save(self.online_net.state_dict(), "../../models/puyo_afterstate_final.pt")
 
         # Keep Pygame window open at the end
         self._draw_viz(env, ep, epsilon, finished=True)

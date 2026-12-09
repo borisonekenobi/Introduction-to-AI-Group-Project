@@ -20,8 +20,8 @@ import time
 import numpy as np
 import torch as th
 
-from puyo_env import PuyoEnv
-from train_afterstate_gpu import (
+from environments.puyo_env import PuyoEnv
+from training.afterstate.train_afterstate import (
     AfterstateValueNet,
     choose_afterstate_move,
     get_valid_afterstates,
@@ -130,7 +130,7 @@ def main():
     parser.add_argument("--seed", type=int, default=0, help="Base seed; game i uses seed+i.")
     parser.add_argument("--max-moves", type=int, default=500,
                         help="Cap per game so strong agents can't run forever.")
-    parser.add_argument("--weights", default="puyo_afterstate_best.pt")
+    parser.add_argument("--weights", default="../models/puyo_afterstate_best.pt")
     parser.add_argument(
         "--beam-width",
         type=int,

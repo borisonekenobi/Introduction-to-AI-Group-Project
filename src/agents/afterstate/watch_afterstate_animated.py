@@ -4,12 +4,12 @@ import numpy as np
 import pygame
 import torch as th
 
-from puyo_env import HEIGHT, PuyoEnv, WIDTH
-from train_afterstate_gpu import AfterstateValueNet, get_valid_afterstates, PLACEMENTS
+from environments.puyo_env import HEIGHT, PuyoEnv, WIDTH
+from training.afterstate.train_afterstate import AfterstateValueNet, get_valid_afterstates, PLACEMENTS
 
 
 class AnimatedAfterstateVisualizer:
-    def __init__(self, weights_path="puyo_afterstate_best.pt", width=1120, height=700):
+    def __init__(self, weights_path="../../models/puyo_afterstate_best.pt", width=1120, height=700):
         self.width = width
         self.height = height
         self.device = th.device("cuda" if th.cuda.is_available() else "cpu")
@@ -429,5 +429,5 @@ class AnimatedAfterstateVisualizer:
 
 
 if __name__ == "__main__":
-    viewer = AnimatedAfterstateVisualizer("puyo_afterstate_best.pt")
+    viewer = AnimatedAfterstateVisualizer("../../models/puyo_afterstate_best.pt")
     viewer.run()

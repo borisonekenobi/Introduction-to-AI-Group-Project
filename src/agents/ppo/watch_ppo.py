@@ -10,7 +10,7 @@ from gymnasium import spaces
 from stable_baselines3 import PPO
 from stable_baselines3.common.torch_layers import BaseFeaturesExtractor
 
-from puyo_env import HEIGHT, PuyoEnv, WIDTH
+from environments.puyo_env import HEIGHT, PuyoEnv, WIDTH
 
 COLOR_MAP = {None: 0, "R": 1, "G": 2, "B": 3, "Y": 4}
 
@@ -121,7 +121,7 @@ def _normalize(arr):
 
 
 class AgentPlayerVisualizer:
-    def __init__(self, model_path="puyo_ppo_agent", width=1120, height=700):
+    def __init__(self, model_path="../../models/puyo_ppo_agent", width=1120, height=700):
         self.width = width
         self.height = height
         self.activations = {}
@@ -473,5 +473,5 @@ class AgentPlayerVisualizer:
 
 
 if __name__ == "__main__":
-    viewer = AgentPlayerVisualizer("puyo_ppo_agent")
+    viewer = AgentPlayerVisualizer("../../models/puyo_ppo_agent")
     viewer.run()

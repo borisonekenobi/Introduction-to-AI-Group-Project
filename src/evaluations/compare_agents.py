@@ -12,9 +12,9 @@ import pygame
 import torch as th
 from stable_baselines3 import PPO
 
-from puyopuyo import HEIGHT, PuyoEnv, WIDTH
-from train_afterstate_gpu import AfterstateValueNet, choose_afterstate_move, PLACEMENTS
-from train_with_viz import COLOR_MAP
+from game.puyopuyo import HEIGHT, PuyoEnv, WIDTH
+from training.afterstate.train_afterstate import AfterstateValueNet, choose_afterstate_move, PLACEMENTS
+from training.ppo.train_ppo import COLOR_MAP
 
 GAMMA = 0.985
 
@@ -488,19 +488,19 @@ def main():
     parser.add_argument(
         "--json",
         type=Path,
-        default=Path("agent_comparison_results.json"),
+        default=Path("../results/agent_comparison_results.json"),
         help="Where to save per-seed results and summary metrics in --no-gui mode.",
     )
     parser.add_argument(
         "--ppo",
         type=Path,
-        default=Path(__file__).with_name("puyo_ppo_agent.zip"),
+        default=Path(__file__).parent.parent / "models" / "puyo_ppo_agent.zip",
         help="Stable-Baselines3 PPO checkpoint.",
     )
     parser.add_argument(
         "--afterstate",
         type=Path,
-        default=Path(__file__).with_name("puyo_afterstate_best.pt"),
+        default=Path(__file__).parent.parent / "models" / "puyo_afterstate_best.pt",
         help="AfterstateValueNet state-dict checkpoint.",
     )
     parser.add_argument("--device", default="auto")

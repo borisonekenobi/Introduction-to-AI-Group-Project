@@ -55,35 +55,7 @@ class PuyoGymWrapper(gym.Env):
         self.env.reset(seed=seed)
         return self._encode_obs(), {}
 
-    def _board_potential(self):
-        """Evaluate board quality: reward color clusters (2s & 3s) and penalize high stacks."""
-        # 1. Reward connected groups of 2 or 3 matching colors ready for chains
-        cluster_score = 0.0
-        for group in self.env._components():
-            size = len(group)
-            if size == 2:
-                cluster_score += 0.4
-            elif size == 3:
-                cluster_score += 1.2
-
-        # 2. Penalize stack height, especially in the spawn column (x=2)
-        height_penalty = 0.0
-        for x in range(WIDTH):
-            col_height = 0
-            for y in range(HEIGHT):
-                if self.env.board[y][x] is not None:
-                    col_height = HEIGHT - y
-                    break
-            # Extra penalty for blocking the spawn chute (x=2)
-            weight = 0.25 if x == 2 else (0.12 if x in (1, 3) else 0.06)
-            if col_height >= 6:
-                height_penalty += weight * (col_height - 5)
-
-        return cluster_score - height_penalty
-
     def step(self, action_idx):
-        prev_potential = self._board_potential()
-
         target_x, target_rot = PLACEMENTS[action_idx]
         while self.env.current and self.env.current["rotation"] != target_rot:
             if not self.env._rotate(1):
@@ -94,19 +66,12 @@ class PuyoGymWrapper(gym.Env):
                 break
 
         raw_reward, done, info = self.env.step("drop")
-        new_potential = self._board_potential()
-
-        # Base score + exponential chain bonus + board improvement delta
         chain = info["chain"]
-        chain_bonus = (3.5 * (chain ** 2.2)) if chain > 0 else 0.0
-        shaping = new_potential - prev_potential
-
-        reward = (raw_reward / 10.0) + chain_bonus + shaping
         if done:
-            reward -= 15.0
-
-        # Scale down so value_loss stays stable (< 20 instead of > 1,000)
-        reward /= 10.0
+            reward = -10.0
+        else:
+            chain_bonus = (2.5 * (chain ** 2.3)) if chain > 0 else 0.0
+            reward = 0.15 + (raw_reward / 40.0) + chain_bonus
 
         return self._encode_obs(), reward, done, False, info
 
